@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Apex Archery</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Apex Archery Admin</h1>
+        <div id="logo"> 
+            <img id="logo-img" src="apextiger-removebg-preview.png" alt="Logo">
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="admin-page">
+    <h2>Admin Panel</h2>
+
+    <section>
+        <h3>Unpaid Archers</h3>
+        <textarea id="unpaidTextarea" rows="10" cols="50"></textarea><br>
+        <button onclick="saveUnpaid()">Save Unpaid List</button>
+        <div id="unpaidMessage"></div>
+    </section>
+
+    <section>
+        <h3>Media Images</h3>
+        <textarea id="mediaTextarea" rows="10" cols="50"></textarea><br>
+        <button onclick="saveMedia()">Save Media List</button>
+        <div id="mediaMessage"></div>
+    </section>
+
+    <section>
+        <h3>Evento Próximo</h3>
+        <label for="eventLocation">Ubicación:</label>
+        <input type="text" id="eventLocation" placeholder="Por Definir" />
+        <label for="eventDate">Fecha:</label>
+        <input type="text" id="eventDate" placeholder="Por Definir" />
+        <button onclick="saveEvent()">Save Event</button>
+        <div id="eventMessage"></div>
+    </section>
+
+    <section>
+        <h3>Signup Records</h3>
+        <textarea id="signupsTextarea" rows="10" cols="50"></textarea><br>
+        <button onclick="saveSignups()">Save Signups</button>
+        <div id="signupsMessage"></div>
+    </section>
+
+    <section>
+        <h3>Competition Registrations</h3>
+        <textarea id="competenciaTextarea" rows="10" cols="50"></textarea><br>
+        <button onclick="saveCompetencia()">Save Competitions</button>
+        <div id="competenciaMessage"></div>
+    </section>
+
+    <button id="back-home" onclick="window.location.href='index.html'">← Volver al inicio</button>
+</main>
+
+<script>
+    async function checkAuth() {
+        const res = await fetch('/check-auth');
+        const data = await res.json();
+        if (!data.admin) {
+            window.location.href = 'login.html';
+        }
+    }
+
+    async function loadData() {
+        await checkAuth();
+        // Load unpaid
+        const unpaidRes = await fetch('/unpaid');
+        const unpaid = await unpaidRes.json();
+        document.getElementById('unpaidTextarea').value = JSON.stringify(unpaid, null, 2);
+
+        // Load media
+        const mediaRes = await fetch('/media');
+        const media = await mediaRes.json();
+        document.getElementById('mediaTextarea').value = JSON.stringify(media, null, 2);
+
+        // Load event
+        const eventRes = await fetch('/event');
+        const eventData = await eventRes.json();
+        document.getElementById('eventLocation').value = eventData.location || 'Por Definir';
+        document.getElementById('eventDate').value = eventData.date || 'Por Definir';
+
+        // Load signups
+        const signupsRes = await fetch('/signups');
+        const signups = await signupsRes.json();
+        document.getElementById('signupsTextarea').value = JSON.stringify(signups, null, 2);
+
+        // Load competencia
+        const competenciaRes = await fetch('/competencia');
+        const competencia = await competenciaRes.json();
+        document.getElementById('competenciaTextarea').value = JSON.stringify(competencia, null, 2);
+    }
+
+    async function saveUnpaid() {
+        const unpaid = JSON.parse(document.getElementById('unpaidTextarea').value);
+        const res = await fetch('/unpaid', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ unpaid })
+        });
+        const data = await res.json();
+        document.getElementById('unpaidMessage').textContent = data.success ? 'Saved!' : 'Error';
+    }
+
+    async function saveMedia() {
+        const media = JSON.parse(document.getElementById('mediaTextarea').value);
+        const res = await fetch('/media', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ media })
+        });
+        const data = await res.json();
+        document.getElementById('mediaMessage').textContent = data.success ? 'Saved!' : 'Error';
+    }
+
+    async function saveEvent() {
+        const eventData = {
+            location: document.getElementById('eventLocation').value.trim(),
+            date: document.getElementById('eventDate').value.trim()
+        };
+        const res = await fetch('/event', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(eventData)
+        });
+        const data = await res.json();
+        document.getElementById('eventMessage').textContent = data.success ? 'Saved!' : 'Error';
+    }
+
+    async function saveSignups() {
+        const signups = JSON.parse(document.getElementById('signupsTextarea').value);
+        const res = await fetch('/admin/signups', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ signups })
+        });
+        const data = await res.json();
+        document.getElementById('signupsMessage').textContent = data.success ? 'Saved!' : 'Error';
+    }
+
+    async function saveCompetencia() {
+        const competencia = JSON.parse(document.getElementById('competenciaTextarea').value);
+        const res = await fetch('/admin/competencia', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ competencia })
+        });
+        const data = await res.json();
+        document.getElementById('competenciaMessage').textContent = data.success ? 'Saved!' : 'Error';
+    }
+
+    async function logout() {
+        await fetch('/logout', { method: 'POST' });
+        window.location.href = 'login.html';
+    }
+
+    loadData();
+</script>
+
+</body>
+</html>

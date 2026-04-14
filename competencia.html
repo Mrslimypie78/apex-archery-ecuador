@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Competencia - Apex Archery</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Apex Archery</h1>
+        <div id="logo"> 
+            <img id="logo-img" src="apextiger-removebg-preview.png" alt="Logo" onclick="toggleMenu()">
+            <ul id="menu" hidden>
+                <li><button class="menu-button" onclick="window.location.href='about.html'">Información de contacto</button></li>
+                <li><button class="menu-button" onclick="window.location.href='media.html'">Media</button></li>
+                <li><button class="menu-button" onclick="window.location.href='signup.html'">Registro</button></li>
+                <li><button class="menu-button" onclick="window.location.href='competencia.html'">Registro Eventos</button></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main class="signup-page">
+    
+    <div class="event-spotlight">
+        <div class="spotlight-tag">PRÓXIMO EVENTO</div>
+        <h3>Próximo Evento</h3>
+            <p>📍 <span id="eventLocation">Por Definir</span> | 📅 <span id="eventDate">Por Definir</span></p>
+        <h2>Registro para Competencia</h2>
+        <form id="signupForm" action="/competencia" method="post">
+            
+            <label for="name">Nombre completo:</label>
+            <input type="text" id="name" name="name" required placeholder="Ej: JUAN PEREZ">
+
+            <label for="id">Número de cédula:</label>
+            <input type="text" id="id" name="id" required placeholder="17xxxxxxx-x">
+
+            <div class="form-row">
+                <div style="flex: 1;">
+                    <label for="genero">Género:</label>
+                    <input type="text" id="genero" name="genero" required placeholder="M / F">
+                </div>
+                <div style="flex: 1;">
+                    <label for="modalidad">Modalidad:</label>
+                    <input type="text" id="modalidad" name="modalidad" required placeholder="Recurvo / Compuesto">
+                </div>
+            </div>
+
+            <label for="nacimiento">Fecha de nacimiento:</label>
+            <input type="text" id="nacimiento" name="nacimiento" required placeholder="DD/MM/AA">
+
+            <button type="submit" class="submit-btn">Confirmar Registro</button>
+        </form>
+    </div>
+
+    <button id="back-home" onclick="window.location.href='index.html'">← Volver al inicio</button>
+</main>
+
+<script>
+    let unpaidArchers = [];
+
+    async function loadUnpaid() {
+        const res = await fetch('/unpaid');
+        unpaidArchers = await res.json();
+    }
+
+    function toggleMenu() {
+        const menu = document.getElementById('menu');
+        menu.hidden = !menu.hidden; 
+    }
+
+    const form = document.getElementById('signupForm');
+
+    async function loadEvent() {
+        try {
+            const res = await fetch('/event');
+            if (!res.ok) return;
+            const eventData = await res.json();
+            document.getElementById('eventLocation').textContent = eventData.location || 'Por Definir';
+            document.getElementById('eventDate').textContent = eventData.date || 'Por Definir';
+        } catch (err) {
+            console.error('Could not load event data', err);
+        }
+    }
+
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        try {
+            await loadUnpaid(); // Ensure loaded
+            const nameInput = document.getElementById('name').value.trim().toUpperCase();
+
+            if (unpaidArchers.includes(nameInput)) {
+                alert("❌ ACCESO DENEGADO: " + nameInput + " tiene un saldo pendiente. No se puede procesar el registro.");
+                return;
+            }
+
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                id: document.getElementById('id').value.trim(),
+                genero: document.getElementById('genero').value.trim(),
+                modalidad: document.getElementById('modalidad').value.trim(),
+                nacimiento: document.getElementById('nacimiento').value.trim()
+            };
+
+            const response = await fetch('/competencia', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                alert('Error al guardar el registro de competencia: ' + (error.error || response.statusText));
+                return;
+            }
+
+            alert('Registro de competencia guardado con éxito.');
+            form.reset();
+        } catch (error) {
+            console.error(error);
+            alert('Error al guardar el registro de competencia: ' + (error.message || 'No se pudo conectar con el servidor.'));
+        }
+    });
+
+    // Load unpaid and event data on page load
+    loadUnpaid();
+    loadEvent();
+</script>
+
+</body>
+</html>

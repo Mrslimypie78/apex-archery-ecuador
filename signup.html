@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Apex Archery</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Apex Archery</h1>
+        <div id="logo-container"> 
+            <img id="logo-img" src="apextiger-removebg-preview.png" alt="Logo" onclick="toggleMenu()">
+            <ul id="menu" hidden>
+                <li><button class="menu-button" onclick="window.location.href='about.html'">Información de contacto</button></li>
+                <li><button class="menu-button" onclick="window.location.href='media.html'">Media</button></li>
+                <li><button class="menu-button" onclick="window.location.href='signup.html'">Registro</button></li>
+                <li><button class="menu-button" onclick="window.location.href='competencia.html'">Registro Eventos</button></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main class="signup-page">
+    <div class="signup-container">
+        <h2>Registro de Nuevo Arquero</h2>
+        <form id="signupForm" action="/signup" method="post">
+            <label for="name">Nombre completo:</label>
+            <input type="text" id="name" name="name" required placeholder="Ej: Juan Pérez">
+
+            <label for="email">Correo electrónico:</label>
+            <input type="email" id="email" name="email" required placeholder="tu@email.com">
+
+            <label for="phone">Número de teléfono:</label>
+            <input type="tel" id="phone" name="phone" placeholder="Ej: 123-456-7890">
+
+            <div class="form-row">
+                <div>
+                    <label for="age">Edad:</label>
+                    <input type="number" id="age" name="age" min="6" max="100" required>
+                </div>
+                <div>
+                    <label for="experience">Experiencia (años):</label>
+                    <input type="number" id="experience" name="experience" min="0" max="50">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Registrarse</button>
+        </form>
+
+        <div id="archerIdSection" class="info-box" hidden>
+            <p>Tu Archer ID único es: <strong id="archerIdDisplay"></strong></p>
+            <p>Guarda este ID para futuros registros y acceso.</p>
+        </div>
+    </div>
+    
+    <button id="back-home" onclick="window.location.href='index.html'">← Volver al inicio</button>
+</main>
+
+<script>
+    const form = document.getElementById('signupForm');
+    const archerIdSection = document.getElementById('archerIdSection');
+    const archerIdDisplay = document.getElementById('archerIdDisplay');
+
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const payload = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            age: document.getElementById('age').value,
+            experience: document.getElementById('experience').value
+        };
+
+        try {
+            const response = await fetch('/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                alert('Error al guardar el registro: ' + (error.error || response.statusText));
+                return;
+            }
+
+            const result = await response.json();
+            archerIdDisplay.textContent = result.archerID;
+            archerIdSection.hidden = false;
+            alert('Registro guardado con éxito. Tu Archer ID ha sido generado.');
+            form.reset();
+        } catch (error) {
+            console.error(error);
+            alert('Error al guardar el registro: ' + (error.message || 'No se pudo conectar con el servidor.'));
+        }
+    });
+
+    function toggleMenu() {
+        const menu = document.getElementById('menu');
+        menu.hidden = !menu.hidden; 
+    }
+</script>
+
+</body>
+</html>

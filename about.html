@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto - Apex Archery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Apex Archery</h1>
+        <div id="logo"> 
+            <img id="logo-img" src="apextiger-removebg-preview.png" alt="Logo" onclick="toggleMenu()">
+            <ul id="menu" hidden>
+                <li><button class="menu-button" onclick="window.location.href='about.html'">Información de contacto</button></li>
+                <li><button class="menu-button" onclick="window.location.href='media.html'">Media</button></li>
+                <li><button class="menu-button" onclick="window.location.href='signup.html'">Registro</button></li>
+                <li><button class="menu-button" onclick="window.location.href='competencia.html'">Registro Eventos</button></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main class="about-page">
+    <h2 class="section-title">Información de Contacto</h2>
+
+    <div id="box1">
+        <p><b>📍 Ubicación:</b> Tumbaco, Quito, Ecuador,</p>
+        <p><b>📞 Teléfono:</b> +593 99 199 5078</p>
+        <p><b>✉️ Correo:</b> info@apexarchery.com</p>
+        <p><b>⏰ Horarios de atención:</b> Lunes a Viernes: 15:00 - 19:00</p>
+    </div>
+
+    <!-- <div class="map-container">
+        <div class="map-box">
+            <p style="color:white; font-size: 14px;"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.7909876087256!2d-78.40265448899024!3d-0.21208153539550115!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91d5914f3e839ff3%3A0xa24e901f91fcffd2!2sC.%20Rumi%C3%B1ahui%20960-281%2C%20Quito%20170184!5e0!3m2!1sen!2sec!4v1768527611124!5m2!1sen!2sec" width="400" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></p>
+        </div>
+    </div> -->
+
+    <button id="back-home-btn" onclick="window.location.href='index.html'">← Volver al inicio</button>
+</main>
+
+<script>
+    function toggleMenu() {
+        const menu = document.getElementById('menu');
+        menu.hidden = !menu.hidden; 
+    }
+</script>
+
+</body>
+</html>

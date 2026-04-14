@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Apex Archery</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Apex Archery</h1>
+        <div id="logo"> 
+            <img id="logo-img" src="apextiger-removebg-preview.png" alt="Logo" onclick="toggleMenu()">
+            <ul id="menu" hidden>
+                <li><button class="menu-button" onclick="window.location.href='about.html'">Información de contacto</button></li>
+                <li><button class="menu-button" onclick="window.location.href='media.html'">Media</button></li>
+                <li><button class="menu-button" onclick="window.location.href='signup.html'">Registro</button></li>
+                <li><button class="menu-button" onclick="window.location.href='competencia.html'">Registro Eventos</button></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main class="signup-page">
+    <div class="signup-container">
+        <h2>Admin Login</h2>
+        <form id="loginForm">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit" class="submit-btn">Login</button>
+        </form>
+        <div id="message"></div>
+    </div>
+    <button id="back-home" onclick="window.location.href='index.html'">← Volver al inicio</button>
+</main>
+
+<script>
+    function toggleMenu() {
+        const menu = document.getElementById('menu');
+        menu.hidden = !menu.hidden; 
+    }
+
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const password = document.getElementById('password').value;
+        const res = await fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (data.success) {
+            window.location.href = 'admin.html';
+        } else {
+            message.textContent = data.error;
+        }
+    });
+</script>
+
+</body>
+</html>
